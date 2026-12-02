@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anagram Avalanche</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <div class="alpine-backdrop" aria-hidden="true">
+      <svg viewBox="0 0 1440 360" preserveAspectRatio="none">
+        <path d="M0,360 L0,235 L210,105 L430,240 L670,70 L940,225 L1190,95 L1440,215 L1440,360 Z" fill="rgba(255,255,255,0.22)"/>
+        <path d="M0,360 L0,275 L165,175 L340,265 L560,145 L790,270 L1060,155 L1310,255 L1440,195 L1440,360 Z" fill="rgba(255,255,255,0.36)"/>
+        <path d="M670,70 L608,136 L644,126 L670,146 L696,124 L734,136 Z" fill="rgba(255,255,255,0.75)"/>
+        <path d="M1190,95 L1138,150 L1168,142 L1190,158 L1214,140 L1244,150 Z" fill="rgba(255,255,255,0.72)"/>
+      </svg>
+    </div>
+
+    <!-- SCREEN 1: TITLE & HOW TO PLAY -->
+    <section id="screen-start" class="screen screen-start" aria-label="Anagram Avalanche title and instructions">
+      <div class="start-card">
+        <div class="title-banner">
+          <h1 class="title-wordmark">ANAGRAM <span class="wordmark-accent">AVALANCHE</span></h1>
+          <p class="twist-lead">
+            <strong>The Chain Twist:</strong> Every word after your first must start with the last letter of your previous word to stack combo multipliers from x1 up to x5.
+          </p>
+        </div>
+
+        <div class="chain-demo" aria-label="Chain rule example">
+          <span class="demo-word">
+            <span class="mini-tile">S</span>
+            <span class="mini-tile">T</span>
+            <span class="mini-tile">A</span>
+            <span class="mini-tile is-link">R</span>
+            <span class="demo-mult">x1</span>
+          </span>
+          <span class="demo-arrow" aria-hidden="true">-&gt;</span>
+          <span class="demo-word">
+            <span class="mini-tile is-link">R</span>
+            <span class="mini-tile">A</span>
+            <span class="mini-tile">M</span>
+            <span class="mini-tile is-link">P</span>
+            <span class="demo-mult">x2</span>
+          </span>
+          <span class="demo-arrow" aria-hidden="true">-&gt;</span>
+          <span class="demo-word">
+            <span class="mini-tile is-link">P</span>
+            <span class="mini-tile">I</span>
+            <span class="mini-tile">N</span>
+            <span class="mini-tile is-link">E</span>
+            <span class="demo-mult">x3</span>
+          </span>
+        </div>
+
+        <div class="rules-grid">
+          <div class="rule-block">
+            <h2>90-Second Blitz</h2>
+            <p>Letters rain into your tray and speed up every 20 seconds. Build 3+ letter words using only tray tiles. Don't let more than 14 tiles pile up!</p>
+          </div>
+          <div class="rule-block">
+            <h2>Controls</h2>
+            <p>Type <kbd>A</kbd>-<kbd>Z</kbd> or click tray tiles. Press <kbd>Enter</kbd> to submit, <kbd>Backspace</kbd> to undo, <kbd>Esc</kbd> to clear.</p>
+          </div>
+          <div class="rule-block">
+            <h2>Scoring &amp; Penalties</h2>
+            <p>Points = Length x Letter Rarity (1 to 4 pts) x Combo. Breaking the chain, short words, or invalid words flash red and reset combo to x1.</p>
+          </div>
+        </div>
+
+        <div class="start-cta">
+          <button id="btn-start" type="button" class="btn-primary">Play 90s Blitz (Enter)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: ACTIVE GAMEPLAY -->
+    <section id="screen-play" class="screen screen-play hidden" aria-label="Anagram Avalanche game board">
+      <header class="hud">
+        <div class="hud-box hud-score">
+          <span class="hud-label">Score</span>
+          <span id="hud-score" class="hud-value tabular">0</span>
+        </div>
+
+        <div class="hud-box hud-combo">
+          <div class="hud-combo-row">
+            <span class="hud-label">Chain Combo</span>
+            <span id="hud-streak" class="hud-streak tabular">Start a chain</span>
+          </div>
+          <div class="hud-combo-row">
+            <span id="hud-combo-value" class="hud-combo-val tabular">x1</span>
+          </div>
+          <div id="hud-combo-pips" class="combo-pips" aria-label="Combo level"></div>
+        </div>
+
+        <div class="hud-box hud-timer">
+          <div class="hud-timer-top">
+            <span id="hud-timer" class="hud-timer-val tabular">1:30</span>
+            <span id="hud-level" class="hud-level">Level 1</span>
+          </div>
+          <div class="timer-track" role="progressbar" aria-label="Time remaining">
+            <div id="hud-timer-fill" class="timer-fill"></div>
+          </div>
+        </div>
+
+        <div id="hud-tray-box" class="hud-box hud-tray">
+          <span class="hud-label">Tray Fill (Max 14)</span>
+          <span id="hud-tray-count" class="hud-value tabular">0 / 14</span>
+        </div>
+      </header>
+
+      <main class="play-grid">
+        <div class="play-stage">
+          <div id="chute" class="chute" aria-label="Falling letter avalanche">
+            <div class="chute-lanes"></div>
+            <div id="falling-layer" class="falling-layer"></div>
+            <div id="popup-layer" class="popup-layer"></div>
+            <div class="chute-snow-lip"></div>
+          </div>
+
+          <section id="builder-panel" class="builder-panel" aria-label="Word builder">
+            <div class="chain-row">
+              <div id="chain-prompt" class="chain-prompt"></div>
+              <div id="word-preview" class="word-preview tabular"></div>
+            </div>
+
+            <div class="builder-main">
+              <div id="word-slots" class="word-slots" aria-label="Current word"></div>
+              <div class="builder-actions">
+                <button id="btn-submit" type="button" class="btn-secondary btn-submit">Submit</button>
+                <button id="btn-backspace" type="button" class="btn-secondary">Undo</button>
+                <button id="btn-clear" type="button" class="btn-secondary">Clear</button>
+              </div>
+            </div>
+
+            <div id="feedback-bar" class="feedback-bar" role="status" aria-live="polite"></div>
+          </section>
+
+          <section class="tray-rack" aria-label="Letter tray">
+            <div class="tray-header">
+              <span id="tray-header-hint">Letter Tray</span>
+              <span>Click tiles or type A-Z</span>
+            </div>
+            <div id="tray-slots" class="tray-slots"></div>
+          </section>
+        </div>
+
+        <aside class="log-panel" aria-label="Word chain log">
+          <div class="log-header">
+            <h2>Word Chain Log</h2>
+            <span id="log-count" class="log-count tabular">0 found</span>
+          </div>
+          <ul id="word-log" class="word-log"></ul>
+          <div class="rarity-legend">
+            <span class="legend-chip"><span class="legend-dot common"></span>1pt</span>
+            <span class="legend-chip"><span class="legend-dot uncommon"></span>2pt</span>
+            <span class="legend-chip"><span class="legend-dot rare"></span>3-4pt Rare</span>
+          </div>
+        </aside>
+      </main>
+    </section>
+
+    <!-- SCREEN 3: ROUND SUMMARY -->
+    <section id="screen-end" class="screen screen-end hidden" aria-label="Round results">
+      <div class="end-card">
+        <h1 id="end-reason" class="end-reason">Time's Up!</h1>
+
+        <div class="end-score-wrap">
+          <div class="end-score-label">Final Score</div>
+          <div id="end-score" class="end-score-value tabular">0</div>
+        </div>
+
+        <div class="end-stats">
+          <div class="end-stat">
+            <div class="end-stat-label">Best Word</div>
+            <div id="end-best-word" class="end-stat-val">None</div>
+            <div id="end-best-points" class="end-stat-sub tabular">0 pts</div>
+          </div>
+          <div class="end-stat">
+            <div class="end-stat-label">Longest Chain</div>
+            <div id="end-longest-chain" class="end-stat-val tabular">0 words</div>
+          </div>
+          <div class="end-stat">
+            <div class="end-stat-label">Words Found</div>
+            <div id="end-words-found" class="end-stat-val tabular">0</div>
+          </div>
+        </div>
+
+        <div id="end-chain-trail" class="end-chain-trail" aria-label="Recent word chain"></div>
+
+        <button id="btn-restart" type="button" class="btn-primary">Play Again (R)</button>
+        <p class="end-restart-note">Press R to play again</p>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
